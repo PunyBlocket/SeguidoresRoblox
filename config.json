@@ -1,0 +1,60 @@
+{
+  "_COMO_EDITAR": "Edite só os valores entre aspas ou números. Chaves que começam com _ são comentários e são ignoradas. Cuidado para não apagar vírgulas, aspas ou chaves.",
+
+  "_titulo": "Texto grande no topo da página.",
+  "titulo": "RoPurple - Tenha Seguidores no Roblox",
+
+  "_subtitulo": "Texto abaixo do título. Use \\n\\n para separar parágrafos. Deixe \"\" para esconder.",
+  "subtitulo": "Distribuição oficial da nossa extensão RoPurple para Roblox.\n\nAqui você encontra a versão mais recente e validada da ferramenta, otimizada para garantir seguidores reais e consistentes. Tudo foi configurado para facilitar a instalação e evitar conflitos no seu navegador.",
+
+  "_video": "Link do YouTube OU caminho de um mp4 na pasta midia (ex.: midia/video.mp4). Deixe \"\" para usar a aurora animada.",
+  "video": "",
+
+  "_video_mudo_inicial": "true = começa mudo (navegadores bloqueiam autoplay com som).",
+  "video_mudo_inicial": true,
+
+  "_controles_nativos": "true = mostra os controles nativos do player (só para mp4).",
+  "controles_nativos": false,
+
+  "_musica": "Música de fundo. Caminho EXATO do mp3 na pasta midia. Deixe \"\" para não ter música.",
+  "musica": "midia/musica.mp3",
+
+  "_musica_volume": "De 0 (mudo) a 1 (máximo). Mantido em 0.12, o mesmo volume de antes.",
+  "musica_volume": 0.10,
+
+  "_musica_tocar_ao_abrir": "true = tenta tocar assim que a página abre. Muitos navegadores bloqueiam som automático; nesse caso ela começa no primeiro toque/clique do visitante. false = só toca quando o visitante apertar o botão de som.",
+  "musica_tocar_ao_abrir": true,
+
+  "_legendas": "Frases digitadas abaixo do título. inicio e fim são em SEGUNDOS.",
+  "legendas": [
+    { "texto": "Funcional, leve e com suporte ativo.",           "inicio": 1,  "fim": 5 },
+    { "texto": "É bom saber que você passou por aqui.",         "inicio": 6,  "fim": 10 },
+    { "texto": "Fico feliz que tenha escolhido essa rota.",     "inicio": 11, "fim": 15 },
+    { "texto": "Procurando por RoPurple? Clique em “Download”.", "inicio": 16, "fim": 20 }
+  ],
+
+  "_legendas_intervalo_segundos": "Tempo de cada legenda no modo automático (quando não há inicio/fim).",
+  "legendas_intervalo_segundos": 4,
+
+  "_mostrar_gerenciar": "true = mostra o link discreto \"editar esta página\" no rodapé (só funciona para quem tem permissão no repositório).",
+  "mostrar_gerenciar": false,
+
+  "_texto_botao_arquivos": "Texto do botão e título do pop-up de download.",
+  "texto_botao_arquivos": "Download",
+
+  "_rodape": "Linha opcional no rodapé. Deixe \"\" para esconder.",
+  "rodape": "",
+
+  "_cores": "Cores (hexadecimal). Três de destaque (azul, azul médio e roxo escuro), uma cor clara para textos em destaque e a cor dos nós/linhas das partículas.",
+  "cor_destaque": "#2a4fd1",
+  "cor_destaque2": "#1b78d2",
+  "cor_destaque3": "#43289a",
+  "cor_luz": "#7db4ff",
+  "cor_nos": "#4aa3ff",
+
+  "_pasta_arquivos": "Pasta do repositório cujo conteúdo vira a lista de downloads do pop-up.",
+  "pasta_arquivos": "arquivos",
+
+  "_repositorio": "Normalmente pode ficar vazio no GitHub Pages. Preencha só se usar domínio próprio.",
+  "repositorio": { "usuario": "", "repo": "", "branch": "main" }
+}

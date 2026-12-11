@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha Página</title>
+<meta name="theme-color" content="#07070c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  :root {
+    --accent: #2a4fd1; --accent2: #1b78d2; --accent3: #43289a; --luz: #7db4ff;
+    --bg: #07070c; --muted: rgba(255,255,255,.62); --line: rgba(255,255,255,.10);
+    --head: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); color: #fff; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; font-family: var(--body); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  body.locked { overflow: hidden; }
+  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  ::selection { background: var(--accent); color: #fff; }
+
+  /* ---------- Camadas de fundo ---------- */
+  #bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); }
+  #bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #bg iframe { position: absolute; top: 50%; left: 50%; border: 0; pointer-events: none;
+    width: max(100vw, 177.78vh); height: max(100vh, 56.25vw); transform: translate(-50%, -50%); }
+  #aurora { position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 115%, #0a1233 0%, var(--bg) 62%); }
+  #aurora i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(80px); opacity: .42;
+    animation: flutuar 22s ease-in-out infinite alternate; }
+  #aurora i:nth-child(1) { background: radial-gradient(circle, var(--accent), transparent 65%); top: -22%; left: -18%; }
+  #aurora i:nth-child(2) { background: radial-gradient(circle, var(--accent2), transparent 65%); bottom: -28%; right: -18%; animation-duration: 28s; animation-delay: -8s; opacity: .32; }
+  #aurora i:nth-child(3) { background: radial-gradient(circle, var(--accent3), transparent 65%); top: 28%; left: 38%; animation-duration: 34s; animation-delay: -15s; opacity: .24; }
+  #aurora::after { content: ""; position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax;
+    background: conic-gradient(from 0deg, transparent 0 20%, color-mix(in srgb, var(--accent) 14%, transparent) 30%, transparent 40% 70%, color-mix(in srgb, var(--accent2) 12%, transparent) 80%, transparent);
+    animation: girar 60s linear infinite; mix-blend-mode: screen; }
+  @keyframes flutuar { to { transform: translate(12vmax, -8vmax) scale(1.22); } }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  #fx { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,0) 30%), linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0) 35%); }
+  #grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* ---------- Vidro e borda brilhante ---------- */
+  .glass { position: relative; background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 22px;
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 30px 80px -30px rgba(0,0,0,.7); }
+  .shine::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: conic-gradient(from var(--ang), transparent 0 62%, var(--accent) 80%, var(--accent2) 92%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: giraBorda 6s linear infinite; }
+  @keyframes giraBorda { to { --ang: 360deg; } }
+
+  /* ---------- Página ---------- */
+  #site { position: relative; z-index: 3; min-height: 100dvh; display: flex; flex-direction: column; }
+  .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    gap: 22px; padding: 48px 22px 20px; }
+
+  h1 { font: 700 clamp(2.3rem, 6.2vw, 4.8rem)/1.04 var(--head); letter-spacing: -.045em; max-width: 26ch; text-wrap: balance;
+    background: linear-gradient(100deg, #fff 0%, #fff 30%, var(--luz) 46%, #3f6dff 56%, #6d4fe0 66%, #fff 80%, #fff 100%);
+    background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    animation: brilho 7s ease-in-out infinite alternate; filter: drop-shadow(0 6px 40px color-mix(in srgb, var(--accent) 35%, transparent)); }
+  @keyframes brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+  #legenda { min-height: 1.6em; max-width: min(900px, 92vw); white-space: pre-line; font: 500 clamp(1rem, 2.6vw, 1.35rem)/1.4 var(--mono); color: var(--luz);
+    opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s ease; }
+  #legenda.on { opacity: 1; transform: none; }
+
+  .lede { max-width: 680px; padding: clamp(20px, 3.4vw, 28px); text-align: left; }
+  .lede p { font-size: clamp(.95rem, 2vw, 1.05rem); line-height: 1.65; color: rgba(255,255,255,.82); }
+  .lede p + p { margin-top: .85em; }
+  .lede p:first-child { color: #fff; font-weight: 600; font-size: clamp(1rem, 2.2vw, 1.15rem); }
+
+  .btn { appearance: none; border: 1px solid transparent; cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 12px;
+    padding: 15px 28px; border-radius: 999px; font: 700 .92rem/1 var(--head); letter-spacing: .05em; text-transform: uppercase;
+    background: linear-gradient(110deg, var(--accent), var(--accent2)); box-shadow: 0 10px 40px -10px var(--accent); transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 16px 50px -10px var(--accent2); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .btn svg, .get svg, .fechar svg { display: block; }
+
+  footer { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; padding: 20px 22px 96px; font: .74rem/1.5 var(--mono); color: var(--muted); }
+  footer a { color: inherit; text-underline-offset: 3px; }
+  footer a:hover { color: #fff; }
+  #modoLocal { color: var(--luz); }
+
+  /* ---------- Pop-up de downloads ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 20px; }
+  .modal-fundo { position: absolute; inset: 0; background: rgba(4,6,16,.5); opacity: 0; transition: opacity .35s ease;
+    backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); }
+  .modal.open .modal-fundo { opacity: 1; }
+  .painel { width: min(560px, 100%); max-height: min(82dvh, 660px); display: flex; flex-direction: column; padding: 24px;
+    opacity: 0; transform: translateY(16px) scale(.97); transition: opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+  .modal.open .painel { opacity: 1; transform: none; }
+  .painel-h { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .painel-h h2 { font: 700 clamp(1.5rem, 4.5vw, 2rem)/1 var(--head); letter-spacing: -.03em;
+    background: linear-gradient(100deg, #fff 30%, var(--luz)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+  .fechar { appearance: none; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .15s; }
+  .fechar:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); }
+  .fechar:active { transform: scale(.94); }
+  .fechar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .lista { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; padding: 2px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .item { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; color: #fff; text-decoration: none;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .2s; }
+  .item:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.26); transform: translateY(-1px); }
+  .item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .ext { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font: 700 .74rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 10px 28px -10px var(--accent); }
+  .info { min-width: 0; flex: 1; }
+  .fn { font: 700 1.02rem/1.25 var(--head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fs { margin-top: 6px; font: .76rem/1 var(--mono); color: var(--muted); }
+  .get { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); transition: background .25s, color .25s, transform .25s; }
+  .item:hover .get { background: #fff; color: #0a0a12; transform: translateY(2px); }
+  .msg { padding: 34px 8px; text-align: center; color: var(--muted); line-height: 1.6; }
+  .msg a { color: #fff; }
+  .rodape-lista { margin-top: 14px; font: .72rem/1.5 var(--mono); color: var(--muted); text-align: center; }
+  .rodape-lista:empty { display: none; }
+
+  /* ---------- Botão de som (mesmo visual e ícones do site anterior) ---------- */
+  #btnSom { position: fixed; z-index: 40; left: max(20px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom));
+    appearance: none; border: 1px solid var(--line); background: rgba(20,20,30,.55); color: #fff; cursor: pointer;
+    width: 48px; height: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font: 600 .92rem/1 inherit; font-family: inherit; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: background .2s, transform .15s, border-color .2s; }
+  #btnSom:hover { background: rgba(40,40,60,.7); border-color: rgba(255,255,255,.25); }
+  #btnSom:active { transform: scale(.97); }
+  #btnSom:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #btnSom svg { display: block; }
+
+  #toast { position: fixed; left: 50%; bottom: 28px; z-index: 60; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #1b1b28; border: 1px solid var(--line);
+    padding: 12px 18px; border-radius: 12px; font-size: .88rem; max-width: 90vw; text-align: center; transition: opacity .25s, transform .25s; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- Entrada animada ---------- */
+  .rv { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 120ms); }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 560px) { .painel { padding: 18px; } .item { padding: 12px; gap: 12px; } }
+  @media (prefers-reduced-motion: reduce) {
+    #aurora i, #aurora::after, h1, .shine::before { animation: none; }
+    .rv { opacity: 1; transform: none; transition: none; }
+    .modal-fundo, .painel { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<canvas id="fx"></canvas>
+<div id="scrim"></div>
+<div id="grain"></div>
+
+<main id="site">
+  <section class="hero">
+    <h1 class="rv" id="titulo" style="--i:0"></h1>
+    <p id="legenda" aria-live="polite"></p>
+    <div class="glass shine lede rv" id="subtitulo" style="--i:2"></div>
+    <button class="btn rv" id="btnDownloads" type="button" aria-haspopup="dialog" style="--i:3">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>
+      <span id="rotuloBotao">Downloads</span>
+    </button>
+  </section>
+
+  <footer>
+    <span id="rodape"></span>
+    <span id="modoLocal" hidden>prévia local · dados de exemplo</span>
+    <a id="btnGerenciar" href="#" hidden>editar esta página</a>
+  </footer>
+</main>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-fundo" id="modalFundo"></div>
+  <div class="glass shine painel" id="painel" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+    <div class="painel-h">
+      <h2 id="tituloModal">Downloads</h2>
+      <button class="fechar" id="fechar" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="lista" id="lista"></div>
+    <p class="rodape-lista" id="rodapeLista"></p>
+  </div>
+</div>
+
+<button id="btnSom" type="button" hidden aria-label="Som" aria-pressed="false" title="Ativar som"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+
+<div id="toast" role="status"></div>
+<audio id="audio" preload="none" loop></audio>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Valores padrão: valem ao abrir o arquivo direto (file://) ou se o config.json falhar. */
+  var CONFIG_PADRAO = {
+    titulo: "Bem-vindo ao meu espaço",
+    subtitulo: "Edite o config.json para trocar este texto.",
+    video: "",
+    video_mudo_inicial: true,
+    controles_nativos: false,
+    musica: "",
+    musica_volume: 0.12,             // mesmo volume do site anterior
+    musica_tocar_ao_abrir: true,
+    legendas_intervalo_segundos: 4,
+    legendas: [],
+    mostrar_gerenciar: true,
+    texto_botao_arquivos: "Downloads",
+    rodape: "",
+    cor_destaque: "#2a4fd1",
+    cor_destaque2: "#1b78d2",
+    cor_destaque3: "#43289a",
+    cor_luz: "#7db4ff",
+    cor_nos: "#4aa3ff",
+    nos_velocidade: 1,               // opcional: 1 = padrão, 2 = o dobro, 0.5 = metade
+    pasta_arquivos: "arquivos",
+    repositorio: { usuario: "", repo: "", branch: "main" }
+  };
+
+  var ARQUIVOS_EXEMPLO = [
+    { name: "guia-de-exemplo.pdf",    size: 482133 },
+    { name: "pacote-completo.zip",    size: 15728640 },
+    { name: "planilha-modelo.xlsx",   size: 38210 },
+    { name: "documento-exemplo.docx", size: 91742 }
+  ];
+
+  // Ícones de som: exatamente os mesmos do site anterior
+  var ICONE_SOM_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg>';
+  var ICONE_SOM_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  var ICONE_BAIXAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ehLocal = location.protocol === "file:";
+  var reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cfg = CONFIG_PADRAO;
+  var fonte = "relogio";           // "mp4" | "yt" | "relogio"
+  var videoEl = null, ytFrame = null;
+  var inicio = performance.now();
+  var ytTempo = null, ytTempoEm = 0;
+  var somLigado = false;
+  var audioEl = null, fadeTimer = null;
+
+  /* ---------------- Utilidades ---------------- */
+  function mesclar(base, extra) {
+    var out = {}, k;
+    for (k in base) out[k] = base[k];
+    if (extra && typeof extra === "object") {
+      for (k in extra) {
+        if (k.charAt(0) === "_") continue;
+        if (extra[k] !== null && typeof extra[k] === "object" && !Array.isArray(extra[k]) &&
+            base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) {
+          out[k] = mesclar(base[k], extra[k]);
+        } else {
+          out[k] = extra[k];
+        }
+      }
+    }
+    return out;
+  }
+
+  var toastTimer;
+  function aviso(texto) {
+    var t = $("toast"); t.textContent = texto; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("on"); }, 3800);
+  }
+
+  function formatarTamanho(b) {
+    if (!b && b !== 0) return "";
+    var u = ["B", "KB", "MB", "GB"], i = 0;
+    while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+    return (i === 0 ? b : b.toFixed(b >= 10 ? 0 : 1)) + " " + u[i];
+  }
+
+  function extensao(nome) { var m = /\.([a-z0-9]{1,5})$/i.exec(nome); return m ? m[1] : "arq"; }
+  function semExtensao(nome) { return nome.replace(/\.[a-z0-9]{1,5}$/i, ""); }
+
+  function idYoutube(url) {
+    var m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/.exec(url);
+    return m ? m[1] : null;
+  }
+
+  function paragrafos(el, texto) {
+    el.innerHTML = "";
+    String(texto || "").split(/\n{2,}/).forEach(function (p) {
+      p = p.trim(); if (!p) return;
+      var e = document.createElement("p"); e.textContent = p; el.appendChild(e);
+    });
+    el.hidden = !el.children.length;
+  }
+
+  function hexRgb(h) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+    if (!m) return [74, 163, 255];
+    var n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  /* ---------------- Repositório (GitHub Pages) ---------------- */
+  function repositorio() {
+    var r = cfg.repositorio || {};
+    var usuario = r.usuario, repo = r.repo, branch = r.branch || "main";
+    if ((!usuario || !repo) && /\.github\.io$/i.test(location.hostname)) {
+      usuario = usuario || location.hostname.split(".")[0];
+      var seg = location.pathname.split("/").filter(Boolean)[0];
+      repo = repo || (seg && !/\.html?$/i.test(seg) ? seg : location.hostname);
+    }
+    return (usuario && repo) ? { usuario: usuario, repo: repo, branch: branch } : null;
+  }
+
+  /* ---------------- Fundo: vídeo ou aurora ---------------- */
+  function mostrarAurora(motivo) {
+    $("bg").innerHTML = '<div id="aurora"><i></i><i></i><i></i></div>';
+    fonte = "relogio"; videoEl = null; ytFrame = null;
+    if (motivo && !ehLocal) console.warn("Vídeo indisponível:", motivo);
+  }
+
+  function montarVideo() {
+    var bg = $("bg"), url = (cfg.video || "").trim();
+    if (!url) { if (!$("aurora")) mostrarAurora(); return; }
+    bg.innerHTML = "";
+
+    var yt = idYoutube(url);
+    if (yt) {
+      fonte = "yt";
+      var mudo = cfg.video_mudo_inicial !== false ? 1 : 0;
+      var origem = ehLocal ? "" : "&origin=" + encodeURIComponent(location.origin);
+      ytFrame = document.createElement("iframe");
+      ytFrame.src = "https://www.youtube-nocookie.com/embed/" + yt +
+        "?autoplay=1&mute=" + mudo + "&loop=1&playlist=" + yt +
+        "&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&disablekb=1&enablejsapi=1" + origem;
+      ytFrame.allow = "autoplay; encrypted-media; picture-in-picture";
+      ytFrame.setAttribute("title", "Vídeo de fundo");
+      ytFrame.addEventListener("load", function () {
+        try { ytFrame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {}
+      });
+      bg.appendChild(ytFrame);
+      somLigado = !mudo;
+    } else {
+      fonte = "mp4";
+      videoEl = document.createElement("video");
+      videoEl.src = url;
+      videoEl.autoplay = true; videoEl.loop = true; videoEl.playsInline = true;
+      videoEl.muted = cfg.video_mudo_inicial !== false;
+      videoEl.setAttribute("playsinline", ""); videoEl.setAttribute("muted", "");
+      videoEl.preload = "auto";
+      if (cfg.controles_nativos) videoEl.controls = true;
+      videoEl.addEventListener("error", function () { mostrarAurora("não foi possível carregar " + url); atualizarBotaoSom(); });
+      bg.appendChild(videoEl);
+      var p = videoEl.play(); if (p && p.catch) p.catch(function () {});
+      somLigado = !videoEl.muted;
+    }
+  }
+
+  /* ---------------- Botão de som (vídeo + música) ---------------- */
+  function atualizarBotaoSom() {
+    var b = $("btnSom");
+    var temSom = !!audioEl || fonte === "mp4" || fonte === "yt";
+    b.hidden = !temSom || !!(cfg.controles_nativos && fonte === "mp4" && !audioEl);
+    b.innerHTML = somLigado ? ICONE_SOM_ON : ICONE_SOM_OFF;
+    b.title = somLigado ? "Desligar som" : "Ativar som";
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", somLigado ? "true" : "false");
+  }
+
+  function alternarSom() { somLigado = !somLigado; aplicarSom(); }
+
+  function aplicarSom() {
+    if (fonte === "mp4" && videoEl) {
+      videoEl.muted = !somLigado;
+      var p = videoEl.play(); if (p && p.catch) p.catch(function () {});
+    } else if (fonte === "yt" && ytFrame) {
+      var cmd = function (f, a) { ytFrame.contentWindow.postMessage(JSON.stringify({ event: "command", func: f, args: a || [] }), "*"); };
+      if (somLigado) { cmd("unMute"); cmd("setVolume", [100]); } else { cmd("mute"); }
+      cmd("playVideo");
+    }
+    if (audioEl) { if (somLigado) tocarMusica(); else { clearInterval(fadeTimer); audioEl.pause(); } }
+    atualizarBotaoSom();
+  }
+
+  window.addEventListener("message", function (e) {
+    if (!ytFrame || e.source !== ytFrame.contentWindow) return;
+    var d = e.data;
+    try { if (typeof d === "string") d = JSON.parse(d); } catch (x) { return; }
+    if (d && d.event === "infoDelivery" && d.info && typeof d.info.currentTime === "number") {
+      ytTempo = d.info.currentTime; ytTempoEm = performance.now();
+    }
+  });
+
+  /* ---------------- Música de fundo ---------------- */
+  function volumeAlvo() {
+    var v = Number(cfg.musica_volume);
+    return (v >= 0 && v <= 1) ? v : 0.12;
+  }
+
+  // Entra suavemente (fade de ~2,5 s) até o volume configurado (0.12)
+  function tocarMusica(aoFalhar) {
+    if (!audioEl) return;
+    clearInterval(fadeTimer);
+    var alvo = volumeAlvo();
+    audioEl.volume = 0;
+    var subir = function () {
+      var passo = 0, total = 25;
+      fadeTimer = setInterval(function () {
+        passo++;
+        audioEl.volume = Math.min(alvo, alvo * passo / total);
+        if (passo >= total) clearInterval(fadeTimer);
+      }, 100);
+    };
+    var p = audioEl.play();
+    if (p && p.then) {
+      p.then(subir, function () {
+        somLigado = false; atualizarBotaoSom();
+        if (aoFalhar) aoFalhar();
+      });
+    } else { subir(); }
+  }
+
+  // Se o navegador bloquear o som automático, liga no primeiro toque/clique do visitante
+  function esperarPrimeiroToque() {
+    var eventos = ["click", "touchend", "keydown"];
+    var iniciar = function (e) {
+      eventos.forEach(function (ev) { document.removeEventListener(ev, iniciar, true); });
+      if (e.target && e.target.closest && e.target.closest("#btnSom")) return;
+      if (!somLigado) { somLigado = true; aplicarSom(); }
+    };
+    eventos.forEach(function (ev) { document.addEventListener(ev, iniciar, true); });
+  }
+
+  function montarMusica() {
+    var url = (cfg.musica || "").trim();
+    if (!url) return;
+    audioEl = $("audio");
+    audioEl.src = url; audioEl.loop = true;
+    audioEl.addEventListener("error", function () {
+      clearInterval(fadeTimer); audioEl = null; somLigado = false;
+      aviso("Não foi possível carregar a música: " + url);
+      atualizarBotaoSom();
+    });
+    if (cfg.musica_tocar_ao_abrir !== false) {
+      somLigado = true; atualizarBotaoSom();
+      tocarMusica(esperarPrimeiroToque);
+    } else {
+      atualizarBotaoSom();
+    }
+  }
+
+  /* ---------------- Aparecer ao carregar ---------------- */
+  function revelar() {
+    var itens = document.querySelectorAll(".rv");
+    if (!("IntersectionObserver" in window)) { itens.forEach(function (e) { e.classList.add("in"); }); return; }
+    var obs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); obs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    itens.forEach(function (e) { obs.observe(e); });
+  }
+
+  /* ---------------- Legendas (digitadas) ---------------- */
+  function tempoAtual() {
+    if (fonte === "mp4" && videoEl && !videoEl.paused && videoEl.readyState > 1) return { t: videoEl.currentTime, real: true };
+    if (fonte === "yt" && ytTempo !== null && performance.now() - ytTempoEm < 1500) return { t: ytTempo, real: true };
+    return { t: (performance.now() - inicio) / 1000, real: false };
+  }
+
+  function ultimoFim(lista, intervalo) {
+    var m = 0;
+    lista.forEach(function (l) { var f = typeof l.fim === "number" ? l.fim : l.inicio + intervalo; if (f > m) m = f; });
+    return m;
+  }
+
+  var legendaAtual = -2;
+  function tick() {
+    var lista = Array.isArray(cfg.legendas) ? cfg.legendas.filter(function (l) { return l && l.texto; }) : [];
+    var el = $("legenda");
+    el.hidden = !lista.length;
+    if (!lista.length) { el.classList.remove("on"); return; }
+
+    var intervalo = Number(cfg.legendas_intervalo_segundos) > 0 ? Number(cfg.legendas_intervalo_segundos) : 4;
+    var comTempo = lista.every(function (l) { return typeof l.inicio === "number"; });
+    var tt = tempoAtual(), t = tt.t, idx = -1;
+
+    if (comTempo) {
+      if (!tt.real) { var D = ultimoFim(lista, intervalo) + 1; if (D > 0) t = t % D; }
+      for (var i = 0; i < lista.length; i++) {
+        var l = lista[i], fim = typeof l.fim === "number" ? l.fim : l.inicio + intervalo;
+        if (t >= l.inicio && t < fim) { idx = i; break; }
+      }
+    } else {
+      idx = Math.floor(t / intervalo) % lista.length;
+    }
+
+    if (idx !== legendaAtual) {
+      legendaAtual = idx;
+      if (idx < 0) { el.classList.remove("on"); return; }
+      el.classList.remove("on");
+      setTimeout(function () {
+        if (legendaAtual !== idx) return;
+        el.textContent = lista[idx].texto; el.classList.add("on");
+      }, el.textContent ? 220 : 0);
+    }
+  }
+
+  /* ---------------- Arquivos (dentro do pop-up) ---------------- */
+  var arquivosCarregados = false;
+
+  function itemArquivo(nome, tamanho, href, exemplo) {
+    var a = document.createElement("a");
+    a.className = "item"; a.href = href || "#";
+    if (!exemplo) { a.setAttribute("download", nome); a.target = "_blank"; a.rel = "noopener"; }
+    else a.addEventListener("click", function (e) { e.preventDefault(); aviso("Exemplo: depois de subir no GitHub, o download funciona de verdade."); });
+    var ext = document.createElement("div"); ext.className = "ext"; ext.textContent = extensao(nome);
+    var info = document.createElement("div"); info.className = "info";
+    var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = semExtensao(nome); fn.title = nome;
+    var fs = document.createElement("div"); fs.className = "fs"; fs.textContent = formatarTamanho(tamanho);
+    info.appendChild(fn); info.appendChild(fs);
+    var get = document.createElement("div"); get.className = "get"; get.innerHTML = ICONE_BAIXAR;
+    a.appendChild(ext); a.appendChild(info); a.appendChild(get);
+    return a;
+  }
+
+  function mensagem(html) { $("lista").innerHTML = '<div class="msg">' + html + '</div>'; }
+
+  function carregarArquivos() {
+    if (arquivosCarregados) return;
+    var lista = $("lista"), rodape = $("rodapeLista");
+    var pasta = (cfg.pasta_arquivos || "arquivos").replace(/^\/+|\/+$/g, "");
+
+    if (ehLocal) {
+      lista.innerHTML = "";
+      ARQUIVOS_EXEMPLO.forEach(function (f) { lista.appendChild(itemArquivo(f.name, f.size, "#", true)); });
+      rodape.textContent = "Lista de exemplo. No GitHub Pages ela mostra os arquivos reais da pasta “" + pasta + "/”.";
+      arquivosCarregados = true; return;
+    }
+
+    var r = repositorio();
+    if (!r) {
+      mensagem("Não consegui descobrir o repositório automaticamente.<br>Preencha <b>repositorio</b> (usuario e repo) no <b>config.json</b>.");
+      return;
+    }
+
+    mensagem("Carregando…");
+    var api = "https://api.github.com/repos/" + r.usuario + "/" + r.repo + "/contents/" + pasta + "?ref=" + encodeURIComponent(r.branch);
+    var pastaWeb = "https://github.com/" + r.usuario + "/" + r.repo + "/tree/" + r.branch + "/" + pasta;
+
+    fetch(api, { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (res) {
+        if (res.status === 404) throw new Error("404");
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json();
+      })
+      .then(function (itens) {
+        var arqs = (Array.isArray(itens) ? itens : []).filter(function (i) {
+          return i.type === "file" && !/^\.|^readme(\.md)?$/i.test(i.name);
+        });
+        if (!arqs.length) { mensagem("Nenhum arquivo disponível por enquanto."); arquivosCarregados = true; return; }
+        lista.innerHTML = "";
+        arqs.forEach(function (i) { lista.appendChild(itemArquivo(i.name, i.size, i.download_url)); });
+        arquivosCarregados = true;
+      })
+      .catch(function (err) {
+        if (String(err.message) === "403") mensagem("Limite temporário da API do GitHub atingido. Tente de novo em alguns minutos.");
+        else if (String(err.message) === "404") mensagem("A pasta <b>" + pasta + "/</b> não foi encontrada no repositório.<br>Crie-a e envie ao menos um arquivo.");
+        else mensagem("Não foi possível carregar a lista agora.<br><a href='" + pastaWeb + "' target='_blank' rel='noopener'>Ver a pasta no GitHub</a>");
+      });
+  }
+
+  /* ---------------- Pop-up ---------------- */
+  var modalAberto = false, ultimoFoco = null, fechaTimer = null;
+
+  function abrirModal() {
+    if (modalAberto) return;
+    modalAberto = true;
+    ultimoFoco = document.activeElement;
+    var m = $("modal");
+    clearTimeout(fechaTimer);
+    m.style.display = "grid"; void m.offsetWidth;
+    m.classList.add("open"); m.setAttribute("aria-hidden", "false");
+    document.body.classList.add("locked");
+    carregarArquivos();
+    setTimeout(function () { $("fechar").focus({ preventScroll: true }); }, 60);
+  }
+
+  function fecharModal() {
+    if (!modalAberto) return;
+    modalAberto = false;
+    var m = $("modal");
+    m.classList.remove("open"); m.setAttribute("aria-hidden", "true");
+    fechaTimer = setTimeout(function () { if (!modalAberto) m.style.display = "none"; }, 380);
+    document.body.classList.remove("locked");
+    if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus({ preventScroll: true });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!modalAberto) return;
+    if (e.key === "Escape") { fecharModal(); return; }
+    if (e.key !== "Tab") return;
+    var f = $("painel").querySelectorAll("a[href], button:not([disabled])");
+    if (!f.length) return;
+    var a = f[0], z = f[f.length - 1], ativo = document.activeElement;
+    if (!$("painel").contains(ativo)) { e.preventDefault(); a.focus(); }
+    else if (e.shiftKey && ativo === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && ativo === z) { e.preventDefault(); a.focus(); }
+  });
+
+  /* ---------------- Editar página ---------------- */
+  function configurarGerenciar() {
+    var b = $("btnGerenciar");
+    if (cfg.mostrar_gerenciar === false) { b.hidden = true; return; }
+    b.hidden = false;
+    var r = repositorio();
+    if (ehLocal || !r) {
+      b.href = "#";
+      b.addEventListener("click", function (e) { e.preventDefault(); aviso("Este link leva ao seu repositório depois que a página estiver no GitHub Pages."); });
+    } else {
+      b.href = "https://github.com/" + r.usuario + "/" + r.repo + "/edit/" + r.branch + "/config.json";
+      b.target = "_blank"; b.rel = "noopener";
+      b.title = "Abre o config.json para edição (só funciona para quem tem permissão no repositório)";
+    }
+  }
+
+  /* ---------------- Partículas (nós) ---------------- */
+  var corNos = [74, 163, 255];
+
+  function iniciarFx() {
+    var c = $("fx"), x = c.getContext("2d"), W = 0, H = 0, pts = [], mx = -9999, my = -9999, raf = 0, ultimo = 0;
+
+    function novo() {
+      var a = Math.random() * 6.2832, s = .25 + Math.random() * .55;   // px por quadro a 60 fps (cerca de 15 a 48 px/s)
+      return { x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: Math.random() * 1.4 + .4 };
+    }
+
+    function medir() {
+      var oW = W, oH = H, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, (W * H) / 15000));
+      if (oW && oH) pts.forEach(function (p) { p.x *= W / oW; p.y *= H / oH; });   // mantém os nós ao girar/redimensionar
+      while (pts.length < n) pts.push(novo());
+      if (pts.length > n) pts.length = n;
+    }
+
+    function quadro(t) {
+      raf = requestAnimationFrame(quadro);
+      var k = (ultimo ? Math.min(t - ultimo, 64) / 16.667 : 1) * (Number(cfg.nos_velocidade) > 0 ? Number(cfg.nos_velocidade) : 1);   // velocidade por tempo, igual em qualquer taxa de quadros
+      ultimo = t;
+      var cor = corNos;
+      x.clearRect(0, 0, W, H);
+      var i, j, p, q, dx, dy, d;
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i]; p.x += p.vx * k; p.y += p.vy * k;
+        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832);
+        x.fillStyle = "rgba(255,255,255,.55)"; x.fill();
+        for (j = i + 1; j < pts.length; j++) {
+          q = pts[j]; dx = p.x - q.x; dy = p.y - q.y; d = dx * dx + dy * dy;
+          if (d < 12100) {
+            x.strokeStyle = "rgba(" + cor[0] + "," + cor[1] + "," + cor[2] + "," + (0.22 * (1 - d / 12100)).toFixed(3) + ")";
+            x.lineWidth = 1; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke();
+          }
+        }
+        dx = p.x - mx; dy = p.y - my; d = dx * dx + dy * dy;
+        if (d < 19600) {
+          x.strokeStyle = "rgba(" + cor[0] + "," + cor[1] + "," + cor[2] + "," + (0.5 * (1 - d / 19600)).toFixed(3) + ")";
+          x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(mx, my); x.stroke();
+        }
+      }
+    }
+
+    function ligar() { if (!raf) { ultimo = 0; raf = requestAnimationFrame(quadro); } }
+    function desligar() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+    medir();
+    window.addEventListener("resize", medir);
+    window.addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; });
+    window.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") { mx = my = -9999; } });
+    window.addEventListener("pointercancel", function () { mx = my = -9999; });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) desligar(); else ligar(); });
+    window.addEventListener("pageshow", ligar);
+    ligar();
+  }
+
+  /* ---------------- Aplicar configuração ---------------- */
+  function aplicar() {
+    var rs = document.documentElement.style;
+    rs.setProperty("--accent", cfg.cor_destaque || "#2a4fd1");
+    rs.setProperty("--accent2", cfg.cor_destaque2 || "#1b78d2");
+    rs.setProperty("--accent3", cfg.cor_destaque3 || "#43289a");
+    rs.setProperty("--luz", cfg.cor_luz || "#7db4ff");
+
+    $("titulo").textContent = cfg.titulo || "";
+    $("titulo").hidden = !cfg.titulo;
+    paragrafos($("subtitulo"), cfg.subtitulo);
+    if (cfg.titulo) document.title = cfg.titulo;
+    var rotulo = cfg.texto_botao_arquivos || "Downloads";
+    $("rotuloBotao").textContent = rotulo;
+    $("tituloModal").textContent = rotulo;
+    $("rodape").textContent = cfg.rodape || "";
+    $("rodape").hidden = !cfg.rodape;
+    $("modoLocal").hidden = !ehLocal;
+
+    montarVideo();
+    montarMusica();
+    atualizarBotaoSom();
+    configurarGerenciar();
+    corNos = hexRgb(cfg.cor_nos || "#4aa3ff");
+    revelar();
+
+    inicio = performance.now(); legendaAtual = -2;
+    setInterval(tick, 200); tick();
+  }
+
+  /* ---------------- Eventos ---------------- */
+  $("btnDownloads").addEventListener("click", abrirModal);
+  $("fechar").addEventListener("click", fecharModal);
+  $("modalFundo").addEventListener("click", fecharModal);
+  $("btnSom").addEventListener("click", alternarSom);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && videoEl) { var p = videoEl.play(); if (p && p.catch) p.catch(function () {}); }
+  });
+
+  /* ---------------- Início ---------------- */
+  mostrarAurora();     // fundo e nós já rodando enquanto o config.json carrega
+  iniciarFx();
+  if (ehLocal) {
+    aplicar();
+  } else {
+    fetch("config.json?v=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { cfg = mesclar(CONFIG_PADRAO, j); })
+      .catch(function (e) { console.warn("config.json indisponível, usando dados embutidos.", e); })
+      .then(aplicar);
+  }
+})();
+</script>
+</body>
+</html>
