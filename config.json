@@ -11,7 +11,7 @@
   "video": "",
 
   "_video_mudo_inicial": "true = começa mudo (navegadores bloqueiam autoplay com som).",
-  "video_mudo_inicial": true,
+  "video_mudo_inicial": false,
 
   "_controles_nativos": "true = mostra os controles nativos do player (só para mp4).",
   "controles_nativos": false,
@@ -20,7 +20,7 @@
   "musica": "midia/musica.mp3",
 
   "_musica_volume": "De 0 (mudo) a 1 (máximo). Mantido em 0.12, o mesmo volume de antes.",
-  "musica_volume": 0.10,
+  "musica_volume": 0.30,
 
   "_musica_tocar_ao_abrir": "true = tenta tocar assim que a página abre. Muitos navegadores bloqueiam som automático; nesse caso ela começa no primeiro toque/clique do visitante. false = só toca quando o visitante apertar o botão de som.",
   "musica_tocar_ao_abrir": true,
